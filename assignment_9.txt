@@ -1,0 +1,45 @@
+1. Проверка статуса сервиса cron
+
+Чтобы проверить статус работы службы cron, используется команда:
+systemctl status cron
+(в некоторых системах, например CentOS или RHEL, служба может называться crond):
+systemctl status crond
+
+В моей системе команда может выдать
+cron.service - Regular background program processing daemon
+Loaded: loaded (/lib/systemd/system/cron.service; enabled; vendor preset: enabled)
+Active: active (running) since Tue 2025-10-28 18:00:12 UTC; 1h 5min ago
+Docs: man:cron(8)
+Main PID: 597 (cron)
+Tasks: 1 (limit: 4590)
+Memory: 1.2M
+CGroup: /system.slice/cron.service
+└─597 /usr/sbin/cron -f
+
+Возможные результаты: active (running) — служба запущена и работает; inactive (dead) — служба остановлена; failed — служба завершилась с ошибкой; activating (start) — служба запускается; deactivating (stop) — служба останавливается; masked — служба замаскирована и не может быть запущена.
+
+2. Маскирование в systemctl
+
+Маскирование (mask) — это способ полностью запретить запуск службы. При маскировании юнит-файл связывается с /dev/null, и systemd не может его запустить ни вручную, ни автоматически.
+
+Команда для маскирования:
+sudo systemctl mask имя_сервиса
+
+Чтобы вернуть возможность запуска, используется команда:
+sudo systemctl unmask имя_сервиса
+
+Этот функционал применяется, чтобы предотвратить автоматический запуск ненужной или потенциально опасной службы, временно отключить конфликтующий демон или повысить безопасность, запретив запуск уязвимого сервиса.
+
+3. Просмотр зависимостей службы
+
+Чтобы посмотреть зависимости конкретной службы, используется команда:
+systemctl list-dependencies имя_сервиса
+
+Пример:
+systemctl list-dependencies cron
+
+Команда выводит дерево зависимостей службы. Для отображения всех зависимостей, включая рекурсивные:
+systemctl list-dependencies --all cron
+
+Чтобы увидеть, от каких юнитов зависит запуск службы, можно выполнить:
+systemctl show -p Wants,Requires cron
